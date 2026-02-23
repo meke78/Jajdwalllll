@@ -1,0 +1,2584 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IX-A | Space Schedule</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --bg: #030303;
+            --surface: rgba(255, 255, 255, 0.03);
+            --text: #ffffff;
+            --text-dim: rgba(255,255,255,0.5);
+        }
+
+        [data-theme="neon"] { --primary: #00f5ff; --secondary: #ff00ff; --accent: #ffff00; --bg: #0a0a0a; }
+        [data-theme="cyber"] { --primary: #ff3864; --secondary: #261447; --accent: #2de2e6; --bg: #0d0221; }
+        [data-theme="forest"] { --primary: #00ff88; --secondary: #00cc6a; --accent: #ffd700; --bg: #001a0f; }
+        [data-theme="sunset"] { --primary: #ff6b35; --secondary: #f7931e; --accent: #ffd23f; --bg: #1a0f00; }
+        [data-theme="ocean"] { --primary: #00d4ff; --secondary: #0099cc; --accent: #ff00aa; --bg: #000d1a; }
+        [data-theme="space"] { --primary: #a855f7; --secondary: #3b82f6; --accent: #f472b6; --bg: #0f0a1a; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ============================================
+           MINIMALIST EPIC LOADER
+        ============================================ */
+        .loader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-content {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .loader-logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 72px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 50%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 8px;
+            position: relative;
+            animation: logoGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { filter: drop-shadow(0 0 20px var(--primary)); }
+            50% { filter: drop-shadow(0 0 40px var(--secondary)); }
+        }
+
+        .loader-line {
+            width: 200px;
+            height: 2px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loader-progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            animation: loadProgress 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            box-shadow: 0 0 30px var(--primary);
+        }
+
+        @keyframes loadProgress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        .loader-status {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px;
+            color: var(--text-dim);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            animation: pulse 2s infinite;
+        }
+
+        /* ============================================
+           DYNAMIC BACKGROUND
+        ============================================ */
+        .bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+        }
+
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        .glow-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.4;
+            z-index: -1;
+            animation: orbDrift 20s ease-in-out infinite;
+        }
+
+        .glow-orb-1 {
+            width: 600px;
+            height: 600px;
+            background: var(--primary);
+            top: -200px;
+            right: -200px;
+        }
+
+        .glow-orb-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--secondary);
+            bottom: -100px;
+            left: -100px;
+            animation-delay: -5s;
+        }
+
+        .glow-orb-3 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent);
+            top: 50%;
+            left: 50%;
+            animation-delay: -10s;
+        }
+
+        @keyframes orbDrift {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(50px, -50px) scale(1.2); }
+            50% { transform: translate(-30px, 30px) scale(0.9); }
+            75% { transform: translate(-50px, -20px) scale(1.1); }
+        }
+
+        /* ============================================
+           MAIN APP
+        ============================================ */
+        .app {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: 100px;
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 20px;
+            z-index: 10;
+            margin-bottom: 30px;
+            animation: slideDown 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .header-glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+            animation: iconFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .brand-text {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--success);
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: livePulse 1.5s infinite;
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            background: linear-gradient(to right, #fff, rgba(255,255,255,0.6));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .date-display {
+            font-size: 13px;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ============================================
+           WEATHER WIDGET
+        ============================================ */
+        .weather-section {
+            margin-bottom: 30px;
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+        }
+
+        .weather-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(147, 197, 253, 0.05));
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 28px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .weather-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .weather-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-dim);
+        }
+
+        .weather-location {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .weather-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .weather-temp {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 48px;
+            font-weight: 700;
+            background: linear-gradient(to bottom, #fff, rgba(255,255,255,0.7));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .weather-icon {
+            font-size: 64px;
+            animation: weatherFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 10px 20px rgba(59, 130, 246, 0.3));
+        }
+
+        @keyframes weatherFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .weather-detail {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .weather-detail i {
+            font-size: 16px;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .weather-detail-value {
+            font-size: 14px;
+            font-weight: 600;
+            display: block;
+        }
+
+        .weather-detail-label {
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        /* ============================================
+           STATUS CARD - REAL TIME NOTIFICATIONS
+        ============================================ */
+        .status-section {
+            margin-bottom: 30px;
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+        }
+
+        .status-card {
+            position: relative;
+            border-radius: 28px;
+            padding: 30px;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .status-card.break {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.1));
+            border: 2px solid rgba(245, 158, 11, 0.4);
+            box-shadow: 0 20px 60px rgba(245, 158, 11, 0.3);
+        }
+
+        .status-card.home {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(59, 130, 246, 0.1));
+            border: 2px solid rgba(16, 185, 129, 0.4);
+            box-shadow: 0 20px 60px rgba(16, 185, 129, 0.3);
+        }
+
+        .status-card.class {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(236, 72, 153, 0.05));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-icon {
+            font-size: 60px;
+            margin-bottom: 16px;
+            display: block;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .status-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .status-card.break .status-title {
+            color: var(--warning);
+        }
+
+        .status-card.home .status-title {
+            background: linear-gradient(to right, var(--success), #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-message {
+            font-size: 14px;
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+
+        /* Countdown within status */
+        .status-countdown {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .status-time-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 16px 20px;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .status-time-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: #fff;
+            display: block;
+            line-height: 1;
+        }
+
+        .status-time-label {
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 6px;
+        }
+
+        .status-progress {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .status-progress-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 1s linear;
+        }
+
+        .status-card.break .status-progress-fill {
+            background: linear-gradient(90deg, var(--warning), #fbbf24);
+            box-shadow: 0 0 20px var(--warning);
+        }
+
+        .status-card.home .status-progress-fill {
+            background: linear-gradient(90deg, var(--success), #3b82f6);
+            box-shadow: 0 0 20px var(--success);
+        }
+
+        .status-card.class .status-progress-fill {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            box-shadow: 0 0 20px var(--primary);
+        }
+
+        .status-info {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 14px;
+            color: var(--text-dim);
+        }
+
+        .status-info span {
+            font-weight: 700;
+        }
+
+        .status-card.break .status-info span {
+            color: var(--warning);
+        }
+
+        .status-card.home .status-info span {
+            color: var(--success);
+        }
+
+        .status-card.class .status-info span {
+            color: var(--accent);
+        }
+
+        /* ============================================
+           CALENDAR SECTION - COLLAPSIBLE
+        ============================================ */
+        .calendar-section {
+            margin-bottom: 30px;
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+        }
+
+        .calendar-trigger {
+            background: var(--surface);
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .calendar-trigger:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .calendar-trigger.active {
+            border-radius: 24px 24px 0 0;
+            border-bottom-color: transparent;
+        }
+
+        .calendar-header-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .calendar-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .calendar-title-text h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .calendar-title-text p {
+            font-size: 12px;
+            color: var(--text-dim);
+        }
+
+        .calendar-arrow {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dim);
+            transition: all 0.3s ease;
+        }
+
+        .calendar-trigger.active .calendar-arrow {
+            transform: rotate(180deg);
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary);
+        }
+
+        .calendar-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            background: var(--surface);
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-top: none;
+            border-radius: 0 0 24px 24px;
+        }
+
+        .calendar-content.open {
+            max-height: 500px;
+        }
+
+        .calendar-inner {
+            padding: 0 20px 20px;
+        }
+
+        .calendar-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .calendar-month {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .calendar-nav-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .calendar-nav-btn {
+            width: 32px;
+            height: 32px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .calendar-nav-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            padding: 8px 0;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .calendar-day:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateY(-2px);
+        }
+
+        .calendar-day.today {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: transparent;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+            color: #fff;
+        }
+
+        .calendar-day.holiday {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .calendar-day.holiday::after {
+            content: '';
+            position: absolute;
+            bottom: 3px;
+            width: 3px;
+            height: 3px;
+            background: var(--danger);
+            border-radius: 50%;
+        }
+
+        .calendar-day.weekend {
+            color: var(--text-dim);
+        }
+
+        .calendar-day.other-month {
+            opacity: 0.3;
+        }
+
+        .holiday-legend {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.today { background: var(--primary); }
+        .legend-dot.holiday { background: var(--danger); }
+        .legend-dot.weekend { background: var(--text-dim); }
+
+        /* ============================================
+           DAY SELECTOR
+        ============================================ */
+        .day-section {
+            margin-bottom: 30px;
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-dim);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .day-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .day-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .day-pill {
+            flex-shrink: 0;
+            position: relative;
+            padding: 16px 24px;
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+        }
+
+        .day-pill::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .day-pill:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .day-pill.active {
+            border-color: transparent;
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.3);
+        }
+
+        .day-pill.active::before {
+            opacity: 1;
+        }
+
+        .day-name {
+            position: relative;
+            z-index: 1;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dim);
+            transition: color 0.3s ease;
+        }
+
+        .day-pill.active .day-name {
+            color: #fff;
+        }
+
+        .day-date {
+            position: relative;
+            z-index: 1;
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-top: 2px;
+            opacity: 0.7;
+        }
+
+        .day-pill.active .day-date {
+            color: rgba(255,255,255,0.8);
+        }
+
+        .today-indicator {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--success);
+            animation: blink 2s infinite;
+            z-index: 2;
+        }
+
+        /* ============================================
+           SCHEDULE
+        ============================================ */
+        .schedule-container {
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+        }
+
+        .schedule-glass {
+            background: var(--surface);
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 28px;
+            padding: 24px;
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .schedule-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .schedule-day {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .view-switcher {
+            display: flex;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .view-btn {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            color: var(--text-dim);
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .view-btn.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        /* Subject Cards */
+        .subjects-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .subject-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .subject-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .subject-card:hover {
+            transform: translateX(8px);
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .subject-card:hover::before {
+            opacity: 1;
+        }
+
+        .subject-icon-wrap {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .subject-card:hover .subject-icon-wrap {
+            transform: scale(1.1) rotate(-5deg);
+        }
+
+        .subject-details h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .subject-details p {
+            font-size: 12px;
+            color: var(--text-dim);
+        }
+
+        .subject-time {
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .subject-time .time {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .subject-time .duration {
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+
+        /* Break Card */
+        .break-card {
+            background: rgba(245, 158, 11, 0.05);
+            border: 1px dashed rgba(245, 158, 11, 0.3);
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .break-card .break-icon {
+            font-size: 20px;
+            margin-right: 8px;
+        }
+
+        .break-card span {
+            color: var(--warning);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Timeline View */
+        .timeline-view {
+            position: relative;
+            padding-left: 32px;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 11px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary) 50%, transparent);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 24px;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -26px;
+            top: 4px;
+            width: 12px;
+            height: 12px;
+            background: var(--surface);
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item.active .timeline-dot {
+            background: var(--success);
+            border-color: var(--success);
+            box-shadow: 0 0 20px var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        .timeline-item.break .timeline-dot {
+            border-color: var(--warning);
+            background: var(--warning);
+        }
+
+        .timeline-content {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:hover .timeline-content {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateX(4px);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .timeline-subject-name {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .timeline-badge {
+            font-size: 10px;
+            padding: 4px 10px;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 20px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .timeline-time-range {
+            font-size: 12px;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ============================================
+           PIKET SECTION
+        ============================================ */
+        .piket-section {
+            margin-top: 30px;
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
+        }
+
+        .piket-trigger {
+            position: relative;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05));
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            border-radius: 24px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+        }
+
+        .piket-trigger::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .piket-trigger:hover::before {
+            left: 100%;
+        }
+
+        .piket-trigger:hover {
+            transform: translateY(-4px);
+            border-color: rgba(245, 158, 11, 0.4);
+            box-shadow: 0 30px 60px rgba(245, 158, 11, 0.2);
+        }
+
+        .piket-trigger.active {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1));
+        }
+
+        .piket-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .piket-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .piket-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 15px 35px rgba(245, 158, 11, 0.4);
+            animation: wiggle 3s ease-in-out infinite;
+            position: relative;
+        }
+
+        .piket-avatar::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            opacity: 0.3;
+            filter: blur(10px);
+            z-index: -1;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .piket-meta h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .piket-meta p {
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        .piket-arrow {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--warning);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .piket-trigger.active .piket-arrow {
+            transform: rotate(180deg);
+            background: rgba(245, 158, 11, 0.2);
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .piket-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.6s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s ease;
+        }
+
+        .piket-content.open {
+            max-height: 800px;
+            padding-top: 24px;
+        }
+
+        /* Ketua Card */
+        .ketua-premium {
+            position: relative;
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(245, 158, 11, 0.08));
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            border-radius: 24px;
+            padding: 32px 24px;
+            text-align: center;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .ketua-premium::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.1) 0%, transparent 70%);
+            animation: rotate 10s linear infinite;
+        }
+
+        .crown-badge {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #000;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 10px 30px rgba(251, 191, 36, 0.4);
+            animation: bounce 2s infinite;
+            z-index: 1;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .ketua-name-premium {
+            position: relative;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            margin: 20px 0 12px;
+            background: linear-gradient(to right, #fbbf24, #f97316, #fbbf24);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        .ketua-duty {
+            position: relative;
+            font-size: 13px;
+            color: var(--text-dim);
+            line-height: 1.6;
+            max-width: 280px;
+            margin: 0 auto;
+            z-index: 1;
+        }
+
+        /* Anggota Grid */
+        .anggota-bento {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 24px;
+            padding: 20px;
+        }
+
+        .bento-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .bento-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-dim);
+        }
+
+        .bento-count {
+            font-size: 12px;
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            color: var(--text-dim);
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .bento-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bento-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .bento-item:hover::before {
+            left: 100%;
+        }
+
+        .bento-item:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+        }
+
+        .bento-number {
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-dim);
+            opacity: 0.5;
+        }
+
+        /* ============================================
+           FLOATING THEME BUTTON
+        ============================================ */
+        .theme-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 24px;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 
+                0 20px 40px rgba(99, 102, 241, 0.4),
+                0 0 0 1px rgba(255,255,255,0.1) inset;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-float:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 
+                0 30px 60px rgba(99, 102, 241, 0.5),
+                0 0 0 1px rgba(255,255,255,0.2) inset;
+        }
+
+        .theme-float.active {
+            transform: rotate(45deg);
+        }
+
+        /* Theme Modal */
+        .theme-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(20px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+            z-index: 98;
+        }
+
+        .theme-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .theme-modal {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 15, 0.98);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            border-radius: 40px 40px 0 0;
+            padding: 40px 30px;
+            max-height: 85vh;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 99;
+        }
+
+        .theme-modal.open {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .modal-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 48px;
+            height: 48px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255,255,255,0.1);
+            transform: rotate(90deg);
+        }
+
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .theme-option {
+            aspect-ratio: 1;
+            border-radius: 24px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .theme-option::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .theme-option:hover::before {
+            opacity: 1;
+        }
+
+        .theme-option.active {
+            border-color: #fff;
+            box-shadow: 0 0 0 4px rgba(255,255,255,0.1), 0 20px 40px rgba(0,0,0,0.4);
+            transform: scale(1.05);
+        }
+
+        .theme-name {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .theme-purple { background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899); }
+        .theme-neon { background: linear-gradient(135deg, #00f5ff, #ff00ff, #ffff00); }
+        .theme-cyber { background: linear-gradient(135deg, #ff3864, #261447, #2de2e6); }
+        .theme-forest { background: linear-gradient(135deg, #00ff88, #00cc6a, #ffd700); }
+        .theme-sunset { background: linear-gradient(135deg, #ff6b35, #f7931e, #ffd23f); }
+        .theme-ocean { background: linear-gradient(135deg, #00d4ff, #0099cc, #ff00aa); }
+        .theme-space { background: linear-gradient(135deg, #a855f7, #3b82f6, #f472b6); }
+
+        /* Utility */
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Mobile */
+        @media (max-width: 480px) {
+            .loader-logo-text { font-size: 56px; letter-spacing: 4px; }
+            .status-title { font-size: 20px; }
+            .status-icon { font-size: 48px; }
+            .status-time-value { font-size: 28px; }
+            .theme-grid { grid-template-columns: repeat(2, 1fr); }
+            .bento-grid { grid-template-columns: repeat(2, 1fr); }
+            .weather-temp { font-size: 36px; }
+            .status-time-box { min-width: 60px; padding: 12px 16px; }
+        }
+    </style>
+</head>
+<body data-theme="space">
+    <!-- Canvas Background -->
+    <canvas class="bg-canvas" id="bgCanvas"></canvas>
+    <div class="noise-overlay"></div>
+    <div class="glow-orb glow-orb-1"></div>
+    <div class="glow-orb glow-orb-2"></div>
+    <div class="glow-orb glow-orb-3"></div>
+
+    <!-- Minimalist Epic Loader -->
+    <div class="loader" id="loader">
+        <div class="loader-content">
+            <div class="loader-logo-text">IX-A</div>
+            <div class="loader-line">
+                <div class="loader-progress"></div>
+            </div>
+            <div class="loader-status">Loading</div>
+        </div>
+    </div>
+
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-glass">
+                <div class="header-top">
+                    <div class="brand">
+                        <div class="brand-icon">🚀</div>
+                        <div class="brand-text">Kelas IX-A</div>
+                    </div>
+                    <div class="live-badge">
+                        <div class="live-dot"></div>
+                        LIVE
+                    </div>
+                </div>
+                <h1>Jadwal Pelajaran</h1>
+                <div class="date-display">
+                    <i class="far fa-calendar"></i>
+                    <span id="currentDate">Memuat...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Weather Widget -->
+        <section class="weather-section">
+            <div class="weather-card">
+                <div class="weather-header">
+                    <span class="weather-title"><i class="fas fa-cloud-sun"></i> Cuaca Hari Ini</span>
+                    <span class="weather-location"><i class="fas fa-map-marker-alt"></i> Sekolah</span>
+                </div>
+                <div class="weather-main">
+                    <div>
+                        <div class="weather-temp" id="weatherTemp">28°C</div>
+                        <div style="font-size: 14px; color: var(--text-dim); margin-top: 4px;" id="weatherDesc">Cerah Berawan</div>
+                    </div>
+                    <div class="weather-icon" id="weatherIcon">⛅</div>
+                </div>
+                <div class="weather-details">
+                    <div class="weather-detail">
+                        <i class="fas fa-tint"></i>
+                        <span class="weather-detail-value" id="humidity">65%</span>
+                        <span class="weather-detail-label">Kelembaban</span>
+                    </div>
+                    <div class="weather-detail">
+                        <i class="fas fa-wind"></i>
+                        <span class="weather-detail-value" id="wind">12 km/h</span>
+                        <span class="weather-detail-label">Angin</span>
+                    </div>
+                    <div class="weather-detail">
+                        <i class="fas fa-eye"></i>
+                        <span class="weather-detail-value" id="visibility">10 km</span>
+                        <span class="weather-detail-label">Visibilitas</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Status Card - Real Time Status -->
+        <section class="status-section">
+            <div class="status-card class" id="statusCard">
+                <span class="status-icon" id="statusIcon">📚</span>
+                <div class="status-title" id="statusTitle">Memuat...</div>
+                <div class="status-message" id="statusMessage">Sedang memuat status...</div>
+                
+                <div class="status-countdown" id="statusCountdown">
+                    <div class="status-time-box">
+                        <span class="status-time-value" id="statusHours">00</span>
+                        <div class="status-time-label">Jam</div>
+                    </div>
+                    <div class="status-time-box">
+                        <span class="status-time-value" id="statusMinutes">00</span>
+                        <div class="status-time-label">Menit</div>
+                    </div>
+                    <div class="status-time-box">
+                        <span class="status-time-value" id="statusSeconds">00</span>
+                        <div class="status-time-label">Detik</div>
+                    </div>
+                </div>
+                
+                <div class="status-progress">
+                    <div class="status-progress-fill" id="statusProgress" style="width: 0%"></div>
+                </div>
+                
+                <div class="status-info" id="statusInfo">
+                    <span id="statusSubject">-</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calendar Section - Collapsible -->
+        <section class="calendar-section">
+            <div class="calendar-trigger" id="calendarTrigger" onclick="toggleCalendar()">
+                <div class="calendar-header-info">
+                    <div class="calendar-icon">📅</div>
+                    <div class="calendar-title-text">
+                        <h3>Kalender</h3>
+                        <p id="calendarSubtitle">Lihat jadwal libur & tanggal merah</p>
+                    </div>
+                </div>
+                <div class="calendar-arrow">
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+            <div class="calendar-content" id="calendarContent">
+                <div class="calendar-inner">
+                    <div class="calendar-nav">
+                        <div class="calendar-month" id="calendarMonth">Februari 2026</div>
+                        <div class="calendar-nav-buttons">
+                            <button class="calendar-nav-btn" onclick="event.stopPropagation(); changeMonth(-1)">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="calendar-nav-btn" onclick="event.stopPropagation(); changeMonth(1)">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid"></div>
+                    <div class="holiday-legend">
+                        <div class="legend-item">
+                            <div class="legend-dot today"></div>
+                            <span>Hari Ini</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot holiday"></div>
+                            <span>Libur Nasional</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot weekend"></div>
+                            <span>Akhir Pekan</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Day Selector -->
+        <section class="day-section">
+            <div class="section-title">
+                <i class="fas fa-calendar-week"></i>
+                Pilih Hari
+            </div>
+            <div class="day-scroll" id="daySelector">
+                <button class="day-pill" data-day="senin">
+                    <div class="day-name">Senin</div>
+                    <div class="day-date">Hari Ini</div>
+                </button>
+                <button class="day-pill" data-day="selasa">
+                    <div class="day-name">Selasa</div>
+                    <div class="day-date">Besok</div>
+                </button>
+                <button class="day-pill" data-day="rabu">
+                    <div class="day-name">Rabu</div>
+                    <div class="day-date">Rabu</div>
+                </button>
+                <button class="day-pill" data-day="kamis">
+                    <div class="day-name">Kamis</div>
+                    <div class="day-date">Kamis</div>
+                </button>
+                <button class="day-pill" data-day="jumat">
+                    <div class="day-name">Jumat</div>
+                    <div class="day-date">Jumat</div>
+                </button>
+            </div>
+        </section>
+
+        <!-- Schedule -->
+        <section class="schedule-container">
+            <div class="schedule-glass">
+                <div class="schedule-header">
+                    <h2 class="schedule-day" id="scheduleTitle">Senin</h2>
+                    <div class="view-switcher">
+                        <button class="view-btn active" onclick="setView('cards')">Cards</button>
+                        <button class="view-btn" onclick="setView('timeline')">Timeline</button>
+                    </div>
+                </div>
+                <div id="scheduleContent"></div>
+            </div>
+        </section>
+
+        <!-- Piket -->
+        <section class="piket-section">
+            <div class="piket-trigger" onclick="togglePiket()">
+                <div class="piket-header">
+                    <div class="piket-info">
+                        <div class="piket-avatar">🧹</div>
+                        <div class="piket-meta">
+                            <h3>Jadwal Piket</h3>
+                            <p id="piketPreviewText">Ketua: Fauzan • 7 Anggota</p>
+                        </div>
+                    </div>
+                    <div class="piket-arrow">
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+                <div class="piket-content" id="piketContent">
+                    <div class="ketua-premium">
+                        <div class="crown-badge">👑 Ketua Piket</div>
+                        <div class="ketua-name-premium" id="ketuaName">Fauzan</div>
+                        <div class="ketua-duty">Catet temen-temen yang ga ikut piket, biar adil ya! Jangan kasih kendor~</div>
+                    </div>
+                    <div class="anggota-bento">
+                        <div class="bento-header">
+                            <span class="bento-title">Tim Piket</span>
+                            <span class="bento-count" id="anggotaCount">7 orang</span>
+                        </div>
+                        <div class="bento-grid" id="anggotaList"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Theme Button -->
+    <button class="theme-float" id="themeBtn" onclick="toggleThemeModal()">
+        <i class="fas fa-palette"></i>
+    </button>
+
+    <!-- Theme Modal -->
+    <div class="theme-overlay" id="themeOverlay" onclick="closeThemeModal()"></div>
+    <div class="theme-modal" id="themeModal">
+        <div class="modal-header">
+            <h2 class="modal-title">Personalisasi</h2>
+            <button class="modal-close" onclick="closeThemeModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="theme-grid">
+            <div class="theme-option theme-space active" onclick="setTheme('space')">
+                <span class="theme-name">Angkasa</span>
+            </div>
+            <div class="theme-option theme-purple" onclick="setTheme('purple')">
+                <span class="theme-name">Galaxy</span>
+            </div>
+            <div class="theme-option theme-neon" onclick="setTheme('neon')">
+                <span class="theme-name">Neon</span>
+            </div>
+            <div class="theme-option theme-cyber" onclick="setTheme('cyber')">
+                <span class="theme-name">Cyber</span>
+            </div>
+            <div class="theme-option theme-forest" onclick="setTheme('forest')">
+                <span class="theme-name">Forest</span>
+            </div>
+            <div class="theme-option theme-sunset" onclick="setTheme('sunset')">
+                <span class="theme-name">Sunset</span>
+            </div>
+            <div class="theme-option theme-ocean" onclick="setTheme('ocean')">
+                <span class="theme-name">Ocean</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // DATA
+        // ==========================================
+        const scheduleData = {
+            senin: {
+                cards: [
+                    { subject: 'Matematika', icon: '📐', time: '08:00 - 09:00', duration: '60 menit', start: '08:00', end: '09:00' },
+                    { type: 'break', time: '09:00 - 09:30' },
+                    { subject: 'IPA', icon: '🔬', time: '09:30 - 10:30', duration: '60 menit', start: '09:30', end: '10:30' },
+                    { subject: 'SKI', icon: '📖', time: '10:30 - 11:00', duration: '30 menit', start: '10:30', end: '11:00' },
+                    { type: 'break', time: '11:00 - 11:30' },
+                    { subject: 'SKI', icon: '📖', time: '11:30 - 12:00', duration: '30 menit', start: '11:30', end: '12:00' }
+                ],
+                timeline: [
+                    { subject: 'Matematika', time: '08:00 - 09:00', duration: 60, start: '08:00', end: '09:00' },
+                    { type: 'break', time: '09:00 - 09:30', duration: 30 },
+                    { subject: 'IPA', time: '09:30 - 10:30', duration: 60, start: '09:30', end: '10:30' },
+                    { subject: 'SKI', time: '10:30 - 11:00', duration: 30, start: '10:30', end: '11:00' },
+                    { type: 'break', time: '11:00 - 11:30', duration: 30 },
+                    { subject: 'SKI', time: '11:30 - 12:00', duration: 30, start: '11:30', end: '12:00' }
+                ]
+            },
+            selasa: {
+                cards: [
+                    { subject: 'B. Sunda', icon: '🎭', time: '08:00 - 09:00', duration: '60 menit', start: '08:00', end: '09:00' },
+                    { subject: 'Aqidah Akhlak', icon: '🤲', time: '09:00 - 09:30', duration: '30 menit', start: '09:00', end: '09:30' },
+                    { type: 'break', time: '09:30 - 10:00' },
+                    { subject: 'Aqidah Akhlak', icon: '🤲', time: '10:00 - 10:30', duration: '30 menit', start: '10:00', end: '10:30' },
+                    { subject: 'IPS', icon: '🌍', time: '10:30 - 11:00', duration: '30 menit', start: '10:30', end: '11:00' },
+                    { type: 'break', time: '11:00 - 11:30' },
+                    { subject: 'IPS', icon: '🌍', time: '11:30 - 12:00', duration: '30 menit', start: '11:30', end: '12:00' }
+                ],
+                timeline: [
+                    { subject: 'B. Sunda', time: '08:00 - 09:00', duration: 60, start: '08:00', end: '09:00' },
+                    { subject: 'Aqidah Akhlak', time: '09:00 - 09:30', duration: 30, start: '09:00', end: '09:30' },
+                    { type: 'break', time: '09:30 - 10:00', duration: 30 },
+                    { subject: 'Aqidah Akhlak', time: '10:00 - 10:30', duration: 30, start: '10:00', end: '10:30' },
+                    { subject: 'IPS', time: '10:30 - 11:00', duration: 30, start: '10:30', end: '11:00' },
+                    { type: 'break', time: '11:00 - 11:30', duration: 30 },
+                    { subject: 'IPS', time: '11:30 - 12:00', duration: 30, start: '11:30', end: '12:00' }
+                ]
+            },
+            rabu: {
+                cards: [
+                    { subject: 'PIKIH', icon: '💻', time: '08:00 - 09:00', duration: '60 menit', start: '08:00', end: '09:00' },
+                    { subject: 'B. Sunda', icon: '🎭', time: '09:00 - 09:30', duration: '30 menit', start: '09:00', end: '09:30' },
+                    { type: 'break', time: '09:30 - 10:00' },
+                    { subject: 'B. Sunda', icon: '🎭', time: '10:00 - 10:30', duration: '30 menit', start: '10:00', end: '10:30' },
+                    { subject: 'PKn', icon: '🏛️', time: '10:30 - 11:00', duration: '30 menit', start: '10:30', end: '11:00' },
+                    { type: 'break', time: '11:00 - 11:30' },
+                    { subject: 'PKn', icon: '🏛️', time: '11:30 - 12:00', duration: '30 menit', start: '11:30', end: '12:00' }
+                ],
+                timeline: [
+                    { subject: 'PIKIH', time: '08:00 - 09:00', duration: 60, start: '08:00', end: '09:00' },
+                    { subject: 'B. Sunda', time: '09:00 - 09:30', duration: 30, start: '09:00', end: '09:30' },
+                    { type: 'break', time: '09:30 - 10:00', duration: 30 },
+                    { subject: 'B. Sunda', time: '10:00 - 10:30', duration: 30, start: '10:00', end: '10:30' },
+                    { subject: 'PKn', time: '10:30 - 11:00', duration: 30, start: '10:30', end: '11:00' },
+                    { type: 'break', time: '11:00 - 11:30', duration: 30 },
+                    { subject: 'PKn', time: '11:30 - 12:00', duration: 30, start: '11:30', end: '12:00' }
+                ]
+            },
+            kamis: {
+                cards: [
+                    { subject: 'B. Indonesia', icon: '📝', time: '08:00 - 09:00', duration: '60 menit', start: '08:00', end: '09:00' },
+                    { subject: "Al-Qur'an Hadist", icon: '🕌', time: '09:00 - 09:30', duration: '30 menit', start: '09:00', end: '09:30' },
+                    { type: 'break', time: '09:30 - 10:00' },
+                    { subject: "Al-Qur'an Hadist", icon: '🕌', time: '10:00 - 10:30', duration: '30 menit', start: '10:00', end: '10:30' },
+                    { subject: 'KK', icon: '🔧', time: '10:30 - 11:00', duration: '30 menit', start: '10:30', end: '11:00' },
+                    { type: 'break', time: '11:00 - 11:30' },
+                    { subject: 'KK', icon: '🔧', time: '11:30 - 12:00', duration: '30 menit', start: '11:30', end: '12:00' }
+                ],
+                timeline: [
+                    { subject: 'B. Indonesia', time: '08:00 - 09:00', duration: 60, start: '08:00', end: '09:00' },
+                    { subject: "Al-Qur'an Hadist", time: '09:00 - 09:30', duration: 30, start: '09:00', end: '09:30' },
+                    { type: 'break', time: '09:30 - 10:00', duration: 30 },
+                    { subject: "Al-Qur'an Hadist", time: '10:00 - 10:30', duration: 30, start: '10:00', end: '10:30' },
+                    { subject: 'KK', time: '10:30 - 11:00', duration: 30, start: '10:30', end: '11:00' },
+                    { type: 'break', time: '11:00 - 11:30', duration: 30 },
+                    { subject: 'KK', time: '11:30 - 12:00', duration: 30, start: '11:30', end: '12:00' }
+                ]
+            },
+            jumat: {
+                cards: [
+                    { subject: 'B. Inggris', icon: '🌐', time: '08:00 - 09:20', duration: '80 menit', start: '08:00', end: '09:20' },
+                    { type: 'break', time: '09:20 - 09:40' },
+                    { subject: 'KK', icon: '🔧', time: '09:40 - 11:00', duration: '80 menit', start: '09:40', end: '11:00' }
+                ],
+                timeline: [
+                    { subject: 'B. Inggris', time: '08:00 - 09:20', duration: 80, start: '08:00', end: '09:20' },
+                    { type: 'break', time: '09:20 - 09:40', duration: 20 },
+                    { subject: 'KK', time: '09:40 - 11:00', duration: 80, start: '09:40', end: '11:00' }
+                ]
+            }
+        };
+
+        const piketData = {
+            senin: { ketua: 'Fauzan', anggota: ['Aira Nazwa', 'Devita Maharani', 'Fauzan Haidar Akram', 'Putri Fadhilah Sari', 'M.Rizky Maulana', 'Moch Nabil Fauzi', 'Sohibul Wafa'] },
+            selasa: { ketua: 'Elsiana', anggota: ['Zakia Nurfadhilah', 'M.Hafız', 'Mellisa trirahma', 'Fadil N', 'Elsiana Putri', 'Rafkha septa', 'Rayyan azka'] },
+            rabu: { ketua: 'Elsiana', anggota: ['M.Iqbal', 'M.Siddik', 'M.Naufal', 'Nadia', 'Luthfiyah', 'Sofa', 'Rayyan azka'] },
+            kamis: { ketua: 'Marissa', anggota: ['Dzubyan Shafiq', 'Marissa Rajiyyah', 'Nygita Aulia', 'Nurmailani', 'Ar Rasyid Rangga', 'Attariq Maulana'] },
+            jumat: { ketua: 'Dira', anggota: ['Dira', 'Mutiara', 'Meisya', 'Rizki Swaqi', 'Wahid', 'Siti azkia', 'Clara', 'Laesa'] }
+        };
+
+        // Indonesia Holidays 2026
+        const holidays2026 = [
+            { date: '2026-01-01', name: 'Tahun Baru 2026' },
+            { date: '2026-02-17', name: 'Isra Mikraj' },
+            { date: '2026-03-11', name: 'Nyepi' },
+            { date: '2026-03-31', name: 'Idul Fitri 1447 H' },
+            { date: '2026-04-01', name: 'Idul Fitri 1447 H' },
+            { date: '2026-04-02', name: 'Idul Fitri 1447 H' },
+            { date: '2026-05-01', name: 'Hari Buruh' },
+            { date: '2026-05-14', name: 'Waisak' },
+            { date: '2026-06-01', name: 'Hari Lahir Pancasila' },
+            { date: '2026-06-07', name: 'Idul Adha 1447 H' },
+            { date: '2026-06-26', name: 'Tahun Baru Islam 1448 H' },
+            { date: '2026-08-17', name: 'Hari Kemerdekaan RI' },
+            { date: '2026-09-24', name: 'Maulid Nabi' },
+            { date: '2026-12-25', name: 'Hari Natal' }
+        ];
+
+        // ==========================================
+        // STATE
+        // ==========================================
+        let currentDay = 'senin';
+        let currentView = 'cards';
+        let isPiketOpen = false;
+        let isCalendarOpen = false;
+        let countdownInterval;
+        let calendarDate = new Date();
+
+        // ==========================================
+        // INIT
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 2000);
+
+            initCanvas();
+            detectToday();
+            renderSchedule();
+            renderPiket();
+            updateDate();
+            startStatusUpdate();
+            renderCalendar();
+            updateWeather();
+
+            setInterval(updateDate, 1000);
+            setInterval(updateWeather, 300000);
+        });
+
+        function initCanvas() {
+            const canvas = document.getElementById('bgCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            let time = 0;
+            const stars = [];
+            
+            for (let i = 0; i < 100; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2,
+                    speed: Math.random() * 0.5 + 0.1
+                });
+            }
+
+            function animate() {
+                time += 0.005;
+                
+                ctx.fillStyle = '#030303';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = '#ffffff';
+                stars.forEach(star => {
+                    ctx.globalAlpha = Math.random() * 0.5 + 0.3;
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    star.y += star.speed;
+                    if (star.y > canvas.height) {
+                        star.y = 0;
+                        star.x = Math.random() * canvas.width;
+                    }
+                });
+                ctx.globalAlpha = 1;
+
+                for (let i = 0; i < 3; i++) {
+                    const x = canvas.width * (0.5 + Math.sin(time + i * 2) * 0.3);
+                    const y = canvas.height * (0.5 + Math.cos(time + i * 1.5) * 0.3);
+                    const r = 300 + Math.sin(time * 2 + i) * 100;
+                    
+                    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+                    const hue = 240 + i * 30;
+                    g.addColorStop(0, `hsla(${hue}, 70%, 60%, 0.08)`);
+                    g.addColorStop(1, 'transparent');
+                    
+                    ctx.fillStyle = g;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+                
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        function updateDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('id-ID', options);
+        }
+
+        function updateWeather() {
+            const weathers = [
+                { temp: 28, desc: 'Cerah Berawan', icon: '⛅', humidity: '65%', wind: '12 km/h' },
+                { temp: 30, desc: 'Cerah', icon: '☀️', humidity: '60%', wind: '10 km/h' },
+                { temp: 26, desc: 'Berawan', icon: '☁️', humidity: '70%', wind: '15 km/h' },
+                { temp: 25, desc: 'Hujan Ringan', icon: '🌦️', humidity: '80%', wind: '18 km/h' }
+            ];
+            
+            const w = weathers[Math.floor(Math.random() * weathers.length)];
+            document.getElementById('weatherTemp').textContent = `${w.temp}°C`;
+            document.getElementById('weatherDesc').textContent = w.desc;
+            document.getElementById('weatherIcon').textContent = w.icon;
+            document.getElementById('humidity').textContent = w.humidity;
+            document.getElementById('wind').textContent = w.wind;
+        }
+
+        function startStatusUpdate() {
+            const update = () => {
+                const now = new Date();
+                const dayNames = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
+                const todayName = dayNames[now.getDay()];
+                const currentHour = now.getHours();
+                const currentMinute = now.getMinutes();
+                const currentTime = currentHour * 60 + currentMinute;
+
+                // Check if it's weekend
+                if (todayName === 'sabtu' || todayName === 'minggu') {
+                    showWeekendStatus();
+                    return;
+                }
+
+                // Check if school is over
+                const endTime = todayName === 'jumat' ? 11 * 60 : 12 * 60; // 11:00 for Friday, 12:00 for others
+                
+                if (currentTime >= endTime) {
+                    showHomeStatus();
+                    return;
+                }
+
+                // Check if it's break time
+                const schedule = scheduleData[todayName].timeline;
+                let currentItem = null;
+                let nextItem = null;
+
+                for (let i = 0; i < schedule.length; i++) {
+                    const item = schedule[i];
+                    const [sh, sm] = item.start.split(':').map(Number);
+                    const [eh, em] = item.end.split(':').map(Number);
+                    const startM = sh * 60 + sm;
+                    const endM = eh * 60 + em;
+
+                    if (currentTime >= startM && currentTime < endM) {
+                        currentItem = item;
+                        nextItem = schedule[i + 1];
+                        break;
+                    }
+                }
+
+                if (currentItem) {
+                    if (currentItem.type === 'break') {
+                        showBreakStatus(currentItem, nextItem);
+                    } else {
+                        showClassStatus(currentItem, nextItem);
+                    }
+                } else {
+                    // Before school starts or between sessions
+                    showWaitingStatus(schedule[0]);
+                }
+            };
+
+            update();
+            countdownInterval = setInterval(update, 1000);
+        }
+
+        function showBreakStatus(breakItem, nextItem) {
+            const card = document.getElementById('statusCard');
+            card.className = 'status-card break';
+            
+            document.getElementById('statusIcon').textContent = '☕';
+            document.getElementById('statusTitle').textContent = 'Waktunya Istirahat!';
+            document.getElementById('statusMessage').textContent = 'Selamat beristirahat, isi tenaga dulu ya ☕';
+            
+            // Calculate remaining break time
+            const now = new Date();
+            const [eh, em] = breakItem.end.split(':').map(Number);
+            const endMinutes = eh * 60 + em;
+            const currentMinutes = now.getHours() * 60 + now.getMinutes();
+            const remaining = endMinutes - currentMinutes;
+            
+            updateCountdown(remaining);
+            
+            document.getElementById('statusProgress').style.width = '100%';
+            document.getElementById('statusInfo').innerHTML = nextItem 
+                ? `Sesi berikutnya: <span>${nextItem.subject}</span>` 
+                : 'Sesi berikutnya: <span>-</span>';
+        }
+
+        function showHomeStatus() {
+            const card = document.getElementById('statusCard');
+            card.className = 'status-card home';
+            
+            document.getElementById('statusIcon').textContent = '🏠';
+            document.getElementById('statusTitle').textContent = 'Waktunya Pulang!';
+            document.getElementById('statusMessage').textContent = 'Selamat! Hari ini sudah selesai. Sampai jumpa besok 🎉';
+            
+            document.getElementById('statusHours').textContent = '00';
+            document.getElementById('statusMinutes').textContent = '00';
+            document.getElementById('statusSeconds').textContent = '00';
+            
+            document.getElementById('statusProgress').style.width = '100%';
+            document.getElementById('statusInfo').innerHTML = '<span>Selamat beristirahat!</span>';
+        }
+
+        function showClassStatus(currentItem, nextItem) {
+            const card = document.getElementById('statusCard');
+            card.className = 'status-card class';
+            
+            document.getElementById('statusIcon').textContent = '📚';
+            document.getElementById('statusTitle').textContent = 'Sedang Belajar';
+            document.getElementById('statusMessage').textContent = `Sedang berlangsung: ${currentItem.subject}`;
+            
+            // Calculate remaining class time
+            const now = new Date();
+            const [eh, em] = currentItem.end.split(':').map(Number);
+            const endMinutes = eh * 60 + em;
+            const currentMinutes = now.getHours() * 60 + now.getMinutes();
+            const remaining = endMinutes - currentMinutes;
+            
+            updateCountdown(remaining);
+            
+            const totalDuration = currentItem.duration;
+            const elapsed = totalDuration - remaining;
+            const progress = (elapsed / totalDuration) * 100;
+            
+            document.getElementById('statusProgress').style.width = progress + '%';
+            document.getElementById('statusInfo').innerHTML = nextItem 
+                ? `Sesi berikutnya: <span>${nextItem.type === 'break' ? 'Istirahat' : nextItem.subject}</span>` 
+                : 'Sesi berikutnya: <span>Pulang</span>';
+        }
+
+        function showWaitingStatus(firstItem) {
+            const card = document.getElementById('statusCard');
+            card.className = 'status-card class';
+            
+            document.getElementById('statusIcon').textContent = '⏰';
+            document.getElementById('statusTitle').textContent = 'Menunggu';
+            document.getElementById('statusMessage').textContent = 'Belum waktunya masuk kelas';
+            
+            document.getElementById('statusHours').textContent = '--';
+            document.getElementById('statusMinutes').textContent = '--';
+            document.getElementById('statusSeconds').textContent = '--';
+            
+            document.getElementById('statusProgress').style.width = '0%';
+            document.getElementById('statusInfo').innerHTML = `Sesi pertama: <span>${firstItem.subject}</span>`;
+        }
+
+        function showWeekendStatus() {
+            const card = document.getElementById('statusCard');
+            card.className = 'status-card home';
+            
+            document.getElementById('statusIcon').textContent = '🏖️';
+            document.getElementById('statusTitle').textContent = 'Happy Weekend!';
+            document.getElementById('statusMessage').textContent = 'Waktunya istirahat dan recharge energy!';
+            
+            document.getElementById('statusHours').textContent = '--';
+            document.getElementById('statusMinutes').textContent = '--';
+            document.getElementById('statusSeconds').textContent = '--';
+            
+            document.getElementById('statusProgress').style.width = '100%';
+            document.getElementById('statusInfo').innerHTML = '<span>Selamat berakhir pekan!</span>';
+        }
+
+        function updateCountdown(remainingMinutes) {
+            const now = new Date();
+            const remainingSeconds = 60 - now.getSeconds();
+            
+            let mins = remainingMinutes;
+            let secs = remainingSeconds;
+            
+            if (secs === 60) {
+                secs = 0;
+            } else {
+                mins--;
+            }
+            
+            if (mins < 0) mins = 0;
+            
+            const hours = Math.floor(mins / 60);
+            const minutes = mins % 60;
+            
+            document.getElementById('statusHours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('statusMinutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('statusSeconds').textContent = String(secs).padStart(2, '0');
+        }
+
+        function toggleCalendar() {
+            isCalendarOpen = !isCalendarOpen;
+            const trigger = document.getElementById('calendarTrigger');
+            const content = document.getElementById('calendarContent');
+            
+            trigger.classList.toggle('active', isCalendarOpen);
+            content.classList.toggle('open', isCalendarOpen);
+            
+            document.getElementById('calendarSubtitle').textContent = 
+                isCalendarOpen ? 'Klik untuk menutup' : 'Lihat jadwal libur & tanggal merah';
+        }
+
+        function renderCalendar() {
+            const year = calendarDate.getFullYear();
+            const month = calendarDate.getMonth();
+            
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                              'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            document.getElementById('calendarMonth').textContent = `${monthNames[month]} ${year}`;
+            
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const daysInPrevMonth = new Date(year, month, 0).getDate();
+            
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+            
+            const dayHeaders = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            dayHeaders.forEach(day => {
+                const div = document.createElement('div');
+                div.className = 'calendar-day-header';
+                div.textContent = day;
+                grid.appendChild(div);
+            });
+            
+            const today = new Date();
+            const todayStr = today.toISOString().split('T')[0];
+            
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const div = document.createElement('div');
+                div.className = 'calendar-day other-month';
+                div.textContent = daysInPrevMonth - i;
+                grid.appendChild(div);
+            }
+            
+            for (let i = 1; i <= daysInMonth; i++) {
+                const div = document.createElement('div');
+                div.className = 'calendar-day';
+                div.textContent = i;
+                
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+                const dayOfWeek = new Date(year, month, i).getDay();
+                
+                if (dateStr === todayStr) {
+                    div.classList.add('today');
+                }
+                
+                if (dayOfWeek === 0 || dayOfWeek === 6) {
+                    div.classList.add('weekend');
+                }
+                
+                const holiday = holidays2026.find(h => h.date === dateStr);
+                if (holiday) {
+                    div.classList.add('holiday');
+                    div.title = holiday.name;
+                }
+                
+                grid.appendChild(div);
+            }
+            
+            const remainingCells = 42 - (firstDay + daysInMonth);
+            for (let i = 1; i <= remainingCells; i++) {
+                const div = document.createElement('div');
+                div.className = 'calendar-day other-month';
+                div.textContent = i;
+                grid.appendChild(div);
+            }
+        }
+
+        function changeMonth(delta) {
+            calendarDate.setMonth(calendarDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function detectToday() {
+            const days = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
+            const today = days[new Date().getDay()];
+            
+            document.querySelectorAll('.day-pill').forEach(pill => {
+                pill.classList.remove('active', 'today');
+                pill.querySelector('.today-indicator')?.remove();
+                
+                if (pill.dataset.day === today) {
+                    currentDay = today;
+                    pill.classList.add('active', 'today');
+                    const indicator = document.createElement('div');
+                    indicator.className = 'today-indicator';
+                    pill.appendChild(indicator);
+                    pill.querySelector('.day-date').textContent = 'Hari Ini';
+                }
+            });
+        }
+
+        document.querySelectorAll('.day-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('.day-pill').forEach(p => {
+                    p.classList.remove('active');
+                    if (!p.classList.contains('today')) {
+                        p.querySelector('.day-date').textContent = 
+                            p.dataset.day === 'senin' ? 'Senin' :
+                            p.dataset.day === 'selasa' ? 'Selasa' :
+                            p.dataset.day === 'rabu' ? 'Rabu' :
+                            p.dataset.day === 'kamis' ? 'Kamis' : 'Jumat';
+                    }
+                });
+                
+                pill.classList.add('active');
+                pill.querySelector('.day-date').textContent = 'Dipilih';
+                currentDay = pill.dataset.day;
+                
+                renderSchedule();
+                renderPiket();
+            });
+        });
+
+        function setView(view) {
+            currentView = view;
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderSchedule();
+        }
+
+        function renderSchedule() {
+            document.getElementById('scheduleTitle').textContent = 
+                currentDay.charAt(0).toUpperCase() + currentDay.slice(1);
+            
+            const data = scheduleData[currentDay][currentView];
+            const container = document.getElementById('scheduleContent');
+
+            if (currentView === 'cards') {
+                container.innerHTML = `<div class="subjects-grid">${data.map((item, i) => {
+                    if (item.type === 'break') {
+                        return `
+                            <div class="subject-card break-card" style="animation: slideUp 0.5s ease ${i * 0.1}s both">
+                                <span class="break-icon">☕</span>
+                                <span>Istirahat</span>
+                                <span style="margin-left: auto; color: var(--warning); font-size: 12px;">${item.time}</span>
+                            </div>
+                        `;
+                    }
+                    return `
+                        <div class="subject-card" style="animation: slideUp 0.5s ease ${i * 0.1}s both">
+                            <div class="subject-icon-wrap">${item.icon}</div>
+                            <div class="subject-details">
+                                <h3>${item.subject}</h3>
+                                <p>${item.duration}</p>
+                            </div>
+                            <div class="subject-time">
+                                <div class="time">${item.time.split(' - ')[0]}</div>
+                                <div class="duration">${item.duration}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('')}</div>`;
+            } else {
+                container.innerHTML = `<div class="timeline-view">
+                    <div class="timeline-line"></div>
+                    ${data.map((item, i) => {
+                        if (item.type === 'break') {
+                            return `
+                                <div class="timeline-item break" style="animation: slideUp 0.5s ease ${i * 0.1}s both">
+                                    <div class="timeline-dot"></div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-header">
+                                            <span class="timeline-subject-name">☕ Istirahat</span>
+                                        </div>
+                                        <div class="timeline-time-range">${item.time}</div>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                        const isActive = isCurrentSession(item.start, item.end);
+                        return `
+                            <div class="timeline-item ${isActive ? 'active' : ''}" style="animation: slideUp 0.5s ease ${i * 0.1}s both">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-header">
+                                        <span class="timeline-subject-name">${item.subject}</span>
+                                        <span class="timeline-badge">${item.duration}m</span>
+                                    </div>
+                                    <div class="timeline-time-range">
+                                        <i class="far fa-clock"></i> ${item.time}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>`;
+            }
+        }
+
+        function isCurrentSession(start, end) {
+            const now = new Date();
+            const current = now.getHours() * 60 + now.getMinutes();
+            const [sh, sm] = start.split(':').map(Number);
+            const [eh, em] = end.split(':').map(Number);
+            const startM = sh * 60 + sm;
+            const endM = eh * 60 + em;
+            return current >= startM && current < endM;
+        }
+
+        function renderPiket() {
+            const data = piketData[currentDay];
+            if (!data) return;
+
+            document.getElementById('piketPreviewText').textContent = 
+                `Ketua: ${data.ketua} • ${data.anggota.length} Anggota`;
+            document.getElementById('ketuaName').textContent = data.ketua;
+            document.getElementById('anggotaCount').textContent = `${data.anggota.length} orang`;
+            
+            document.getElementById('anggotaList').innerHTML = data.anggota.map((name, i) => `
+                <div class="bento-item" style="animation: slideUp 0.3s ease ${i * 0.05}s both">
+                    <span class="bento-number">${i + 1}</span>
+                    ${name}
+                </div>
+            `).join('');
+        }
+
+        function togglePiket() {
+            isPiketOpen = !isPiketOpen;
+            document.querySelector('.piket-trigger').classList.toggle('active', isPiketOpen);
+            document.getElementById('piketContent').classList.toggle('open', isPiketOpen);
+        }
+
+        function toggleThemeModal() {
+            const modal = document.getElementById('themeModal');
+            const overlay = document.getElementById('themeOverlay');
+            const btn = document.getElementById('themeBtn');
+            
+            modal.classList.toggle('open');
+            overlay.classList.toggle('open');
+            btn.classList.toggle('active');
+        }
+
+        function closeThemeModal() {
+            document.getElementById('themeModal').classList.remove('open');
+            document.getElementById('themeOverlay').classList.remove('open');
+            document.getElementById('themeBtn').classList.remove('active');
+        }
+
+        function setTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            document.querySelectorAll('.theme-option').forEach(opt => opt.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            localStorage.setItem('theme', theme);
+        }
+
+        window.addEventListener('load', () => {
+            const saved = localStorage.getItem('theme');
+            if (saved) {
+                document.body.setAttribute('data-theme', saved);
+                document.querySelectorAll('.theme-option').forEach(opt => {
+                    opt.classList.toggle('active', opt.classList.contains('theme-' + saved));
+                });
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeThemeModal();
+                if (isCalendarOpen) toggleCalendar();
+                if (isPiketOpen) togglePiket();
+            }
+        });
+    </script>
+</body>
+</html>
